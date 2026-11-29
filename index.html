@@ -4,7 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Christmas Slots | LuckyPop Casino</title>
-  <meta name="description" content="Christmas Slots at LuckyPop Casino: 5 reels, game tools and a daily Christmas calendar. Play money only.">
+  <meta name="description" content="Christmas Slots at LuckyPop Casino: 5 reels, four jackpots, Hold and Win, game tools and a daily Christmas calendar. Play money only.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LuckyPop Casino">
+  <meta property="og:title" content="Christmas Slots | LuckyPop Casino">
+  <meta property="og:description" content="Spin festive reels, fill four jackpots and open a gift every day until Christmas. Play money only.">
+  <meta property="og:url" content="https://natams.github.io/LuckyPop-Christmas-Slots/">
+  <meta property="og:image" content="https://natams.github.io/LuckyPop-Christmas-Slots/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Christmas Slots at LuckyPop Casino with Grand, Major, Minor and Mini jackpots and a Hold and Win round">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Christmas Slots | LuckyPop Casino">
+  <meta name="twitter:description" content="Spin festive reels, fill four jackpots and open a gift every day until Christmas.">
+  <meta name="twitter:image" content="https://natams.github.io/LuckyPop-Christmas-Slots/og-image.jpg">
   <meta name="theme-color" content="#0b1d3d">
   <link rel="icon" type="image/png" sizes="180x180" href="favicon.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -205,10 +218,14 @@
         </div>
       </div>
       <div class="reveal" id="reveal" hidden>
-        <p class="kicker" id="reveal-day"></p>
-        <div class="reveal-prizes" id="reveal-prizes"></div>
-        <p class="reveal-text" id="reveal-text"></p>
-        <button type="button" class="btn btn-red wide" id="collect">Collect</button>
+        <div class="reveal-rays" aria-hidden="true"></div>
+        <div class="reveal-card">
+          <p class="kicker" id="reveal-day"></p>
+          <h3 class="reveal-title">You opened a gift!</h3>
+          <div class="reveal-prizes" id="reveal-prizes"></div>
+          <p class="reveal-text" id="reveal-text"></p>
+          <button type="button" class="btn wide collect-btn" id="collect">Collect</button>
+        </div>
       </div>
       <p class="cal-msg" id="cal-msg" role="status"></p>
     </div>
@@ -383,8 +400,8 @@
     <span data-msg="calLocked">Gift {day} drops on day {day}.</span>
     <span data-msg="calMissed">Gift {day} was missed and stays frozen. Come back every day!</span>
     <span data-msg="calOpened">Gift {day} is already open.</span>
-    <span data-msg="revealDay">Day {day}</span>
-    <span data-msg="revealText">Added to your account.</span>
+    <span data-msg="revealDay">Day {day} gift</span>
+    <span data-msg="revealText">Tap Collect to add it to your account.</span>
     <span data-msg="collected">Gifts collected. See you tomorrow for gift {next}!</span>
     <span data-msg="prizeCoins">{n} coins</span>
     <span data-msg="prizeFree">{n} free spins</span>
