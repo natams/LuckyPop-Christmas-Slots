@@ -52,7 +52,7 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 
 ### Road to Christmas calendar
 
-* 25 gifts in glass capsules along a straight glass pipe, over a glow of out of focus Christmas lights.
+* 25 gifts in glass capsules along a winding glass pipe, over a glow of out of focus Christmas lights.
 * The pipe glows gold from day 1 down to today. When a new day arrives, the glow flows down the pipe to the new capsule, which pulses until it is opened. Day 25 is the biggest capsule and the biggest prize.
 * Opening a gift makes it burst out of its capsule and reveals the prize. Opened capsules show their prize, and missed ones stay grey, so there is a reason to come back every day.
 * Gifts hold coins, free spins and game tools, growing through the month, with the biggest bundle of all on Christmas Day, day 25.
@@ -65,12 +65,12 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 * Rendered, glossy symbols on deep navy reels.
 * The LuckyPop Casino logo and a red and gold Christmas Slots title in Cinzel Decorative, built into the image.
 * Gentle falling snow with gold glitter and a light string across the top.
-* On desktop the game always fits one screen, with the reels sized to the height of the window, and Winning Combos sits beside it at the same height. On mobile the reels use the full width and Winning Combos sits under the game.
+* On desktop the game always fits one screen, with the reels sized to the height of the window, and Winning Combos sits beside it at the same height. On mobile the reels use the full width and Winning Combos sits under the game in a section that opens with a tap.
 * Fonts from Google Fonts: Montserrat for headings and numbers, matching the LuckyPop logo, and Inter for everything else.
 
 ### Sound
 
-* Sound effects made with the Web Audio API, with no audio files: a whoosh when the reels spin, a tick as each reel stops, chimes for wins that grow with the win size, a ding for each Hold and Win coin, a sparkle for jackpot symbols, a fanfare for jackpots and calendar gifts, and clicks for bets and purchases.
+* Sound effects made with the Web Audio API, with no audio files: a reel whirr that lasts the whole spin, a tick as each reel stops, chimes for wins that grow with the win size, a ding for each Hold and Win coin, a sparkle for jackpot symbols and a fanfare for jackpots and calendar gifts. The spin sound plays the moment Spin is pressed, the audio starts up on the first tap, and the reels wait for the device's audio delay so sound and motion stay in step.
 * A sound button in the header turns it on or off, and the choice is saved.
 
 ### Casino frame

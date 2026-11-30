@@ -202,7 +202,7 @@
   function buildLights() {
     const holder = $('#lights');
     const colors = ['#ff4d6d', '#ffc21f', '#3fd17a', '#5ab8ff', '#ffffff'];
-    const count = Math.max(10, Math.round(window.innerWidth / 44));
+    const count = Math.max(10, Math.round(document.documentElement.clientWidth / 44));
     holder.replaceChildren();
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span');
@@ -254,10 +254,10 @@
   }
 
   function sizeSnow() {
-    snow.width = window.innerWidth;
+    snow.width = document.documentElement.clientWidth;
     snow.height = window.innerHeight;
-    snow.style.width = window.innerWidth + 'px';
-    snow.style.height = window.innerHeight + 'px';
+    snow.style.width = snow.width + 'px';
+    snow.style.height = snow.height + 'px';
     const count = Math.round(Math.min(220, (snow.width * snow.height) / 16000));
     flakes = Array.from({ length: count }, () => newFlake(true));
     if (reduceMotion) drawSnow();
@@ -313,10 +313,10 @@
   let fxFrame = 0;
 
   function sizeFx() {
-    fx.width = window.innerWidth;
+    fx.width = document.documentElement.clientWidth;
     fx.height = window.innerHeight;
-    fx.style.width = window.innerWidth + 'px';
-    fx.style.height = window.innerHeight + 'px';
+    fx.style.width = fx.width + 'px';
+    fx.style.height = fx.height + 'px';
   }
 
   function addParticle(x, y, vx, vy, kind) {
@@ -396,7 +396,7 @@
     if (!sound.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      sound.ctx = new Ctx();
+      sound.ctx = new Ctx({ latencyHint: 'interactive' });
     }
     if (sound.ctx.state === 'suspended') sound.ctx.resume();
     return sound.ctx;
@@ -419,6 +419,32 @@
     osc.stop(t + length + 0.05);
   }
 
+  function noise(start, length, volume, from, to, q) {
+    const ctx = audio();
+    if (!ctx) return;
+    const t = ctx.currentTime + start;
+    if (!sound.noise) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      sound.noise = buf;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = sound.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = q || 2;
+    filter.frequency.setValueAtTime(from, t);
+    filter.frequency.exponentialRampToValueAtTime(to, t + length);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + length * 0.25);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + length + 0.05);
+  }
+
   function bell(freq, start, volume) {
     tone(freq, start, 0.6, 'sine', volume || 0.12);
     tone(freq * 2.01, start, 0.35, 'sine', (volume || 0.12) * 0.35);
@@ -426,11 +452,20 @@
   }
 
   const SFX = {
-    click: () => { bell(2349, 0, 0.05); bell(3136, 0.03, 0.03); },
+    click: () => {
+      tone(520, 0, 0.08, 'sine', 0.14, 220);
+      noise(0, 0.03, 0.05, 3000, 2000, 1);
+    },
     spin: () => {
-      for (let i = 0; i < 7; i++) {
-        const f = [2637, 3136, 2794, 3520, 2960, 3322, 2489][i];
-        bell(f, i * 0.045 + Math.random() * 0.015, 0.035);
+      tone(55, 0, 2.6, 'triangle', 0.06);
+      tone(82, 0, 2.6, 'sine', 0.03);
+      let t = 0;
+      let gap = 0.032;
+      while (t < 2.5) {
+        noise(t, 0.018, 0.07, 2400, 1700, 3);
+        tone(180, t, 0.02, 'square', 0.012);
+        t += gap;
+        gap *= 1.012;
       }
     },
     stop: () => { tone(160, 0, 0.09, 'square', 0.05); tone(1200, 0, 0.04, 'triangle', 0.04); },
@@ -451,6 +486,12 @@
     lose: () => tone(300, 0, 0.18, 'triangle', 0.04, 200),
   };
 
+  function audioLag() {
+    if (!sound.on || !sound.ctx) return 0;
+    const lag = (sound.ctx.baseLatency || 0) + (sound.ctx.outputLatency || 0);
+    return Math.min(250, Math.round(lag * 1000));
+  }
+
   function sfx(name) {
     try { if (sound.on && SFX[name]) SFX[name](); } catch (e) { return; }
   }
@@ -462,11 +503,18 @@
     btn.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off');
   }
 
+  const warmUp = () => {
+    if (sound.on) audio();
+    window.removeEventListener('pointerdown', warmUp);
+    window.removeEventListener('keydown', warmUp);
+  };
+  window.addEventListener('pointerdown', warmUp);
+  window.addEventListener('keydown', warmUp);
+
   $('#sound-btn').addEventListener('click', () => {
     sound.on = !sound.on;
     store.set('sound', sound.on ? 'on' : 'off');
     paintSound();
-    sfx('click');
   });
   paintSound();
 
@@ -542,8 +590,9 @@
     reel.classList.add('blur');
     strip.style.transition = 'transform ' + duration + 'ms cubic-bezier(.12,.8,.3,1.03)';
     strip.style.transform = 'translateY(0px)';
+    const lag = audioLag();
+    setTimeout(() => sfx('stop'), Math.max(0, duration - lag - 40));
     return wait(duration).then(() => {
-      sfx('stop');
       reel.classList.remove('blur');
       strip.style.transition = 'none';
       strip.style.transform = '';
@@ -777,12 +826,6 @@
     let text = '';
     if (source !== 'spin' && source !== 'free_spin') {
       text = extra > 0 || newSpins ? msg('toolWin', { tool: toolName(source), amount: fmt(extra) }) : msg('toolNoWin', { tool: toolName(source) });
-    } else if (result.wins.length) {
-      const best = result.wins.slice().sort((a, b) => b.amount - a.amount)[0];
-      text = msg('lineWin', { line: best.line, count: best.count, name: BY_KEY[best.sym].name, amount: fmt(best.amount) });
-      if (result.wins.length > 1) text += ' ' + msg('moreLines', { n: result.wins.length - 1 });
-    } else if (!result.spins) {
-      text = state.hammer + state.wand + state.bomb > 0 ? msg('lose') : msg('loseNoTools');
     }
     if (newSpins) text += (text ? ' ' : '') + msg('scatterWin', { count: result.scatters, spins: newSpins });
     setMessage(text);
@@ -949,8 +992,7 @@
     busy = true;
     render(false);
     holding.forEach((r) => reels[r].reel.classList.add('frozen'));
-    setMessage(msg('spinning'));
-    sfx('spin');
+    setMessage('');
     track('spin', { bet: stake, free: isFree, frozen: holding.length });
 
     const next = grid.map((col, r) => (holding.includes(r) ? col.map((k) => (symKey(k) === TOKEN ? randomSymbol(true) : k)) : col.map(() => randomSymbol())));
@@ -970,8 +1012,10 @@
         next[r][row] = TOKEN + '|' + tokenJp.key;
       }
     }
-    const base = reduceMotion ? 250 : 850;
-    const gap = reduceMotion ? 60 : 220;
+    const base = reduceMotion ? 250 : 1400;
+    const gap = reduceMotion ? 60 : 300;
+    const lag = audioLag();
+    if (lag) await wait(lag);
     await Promise.all(next.map((col, r) => (holding.includes(r) ? Promise.resolve() : spinReel(r, col, base + r * gap))));
     grid = next;
     for (let r = 0; r < 5; r++) setStrip(r);
@@ -1031,11 +1075,20 @@
     return amount;
   }
 
+  $('#pay-toggle').addEventListener('click', () => {
+    const open = $('.paytable').classList.toggle('open');
+    $('#pay-toggle').setAttribute('aria-expanded', String(open));
+  });
+
+  spinBtn.addEventListener('pointerdown', () => {
+    if (!busy && (mode === null || mode === 'freeze')) sfx('spin');
+  });
   spinBtn.addEventListener('click', spin);
   $$('.fake-link').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !document.querySelector('dialog[open]') && e.target === document.body) {
       e.preventDefault();
+      if (!busy && (mode === null || mode === 'freeze')) sfx('spin');
       spin();
     }
   });
@@ -1045,7 +1098,6 @@
     const next = state.betIndex + step;
     if (step === 0 || next < 0 || next >= cfg.bets.length) return;
     state.betIndex = next;
-    sfx('click');
     save();
     render(false);
   }
@@ -1179,16 +1231,24 @@
     empty: $('#empty-dialog'),
   };
 
+  function syncLock() {
+    document.documentElement.classList.toggle('lock', !!document.querySelector('dialog[open]'));
+  }
+
   function openDialog(d) {
     if (d.open) return;
     if (typeof d.showModal === 'function') d.showModal();
     else d.setAttribute('open', '');
+    syncLock();
   }
 
   function closeDialog(d) {
     if (typeof d.close === 'function') d.close();
     else d.removeAttribute('open');
+    syncLock();
   }
+
+  $$('dialog').forEach((d) => d.addEventListener('close', syncLock));
 
   dialogs.welcome.addEventListener('cancel', (e) => e.preventDefault());
   [dialogs.account, dialogs.empty, dialogs.ready].forEach((d) => {
@@ -1247,17 +1307,6 @@
     });
   }
 
-  function curve(pts) {
-    let d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y;
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      const mid = (b.y - a.y) / 2;
-      d += ' C' + a.x.toFixed(1) + ' ' + (a.y + mid) + ' ' + b.x.toFixed(1) + ' ' + (b.y - mid) + ' ' + b.x.toFixed(1) + ' ' + b.y;
-    }
-    return d;
-  }
-
   function addPipe(d, cls) {
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('d', d);
@@ -1266,15 +1315,71 @@
     return p;
   }
 
+  let trail = [];
+  let nodeAt = [];
+
+  function trailPath(n) {
+    const pts = trail.slice(0, nodeAt[n - 1] + 1);
+    return 'M' + pts.map((p) => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' L');
+  }
+
   function layoutPath() {
     const w = pathEl.clientWidth || 360;
-    const step = 128;
     const top = 90;
-    points = days.map((d, i) => ({
-      x: w / 2,
-      y: top + i * step + (d.day === cfg.eventDays ? 26 : 0),
-    }));
-    const h = top + (days.length - 1) * step + 260;
+    const last = days.length - 1;
+    const rows = Math.ceil(last / 2) + 1;
+    const jit = (n) => Math.sin(n * 12.9898) * 0.5 + Math.sin(n * 4.1414) * 0.5;
+    const way = [];
+    const nodeWay = [];
+    let y = top;
+    for (let k = 0; k < rows; k++) {
+      const dir = k % 2 === 0 ? 1 : -1;
+      if (k === rows - 1) {
+        way.push({ x: w / 2 + dir * w * 0.06, y: y + 10 });
+        nodeWay[last] = way.length - 1;
+        break;
+      }
+      const ids = [2 * k, 2 * k + 1].filter((i) => i < last);
+      const a = w * (0.27 + jit(k + 1) * 0.07);
+      const b = w * (0.7 + jit(k + 7) * 0.06);
+      const xs = dir > 0 ? [a, b] : [b, a];
+      const ys = [y + jit(k + 3) * 14, y + 22 + jit(k + 5) * 18];
+      ids.forEach((id, n) => {
+        way.push({ x: xs[n], y: ys[n] });
+        nodeWay[id] = way.length - 1;
+      });
+      const gap = 136 + jit(k + 11) * 26;
+      const r = gap / 2;
+      const yEnd = ys[ids.length - 1];
+      const apex = dir > 0 ? w - 12 - Math.abs(jit(k + 13)) * 22 : 12 + Math.abs(jit(k + 13)) * 22;
+      const cx = apex - dir * r;
+      way.push({ x: cx + dir * r * 0.72, y: yEnd + r * 0.3 });
+      way.push({ x: apex, y: yEnd + r });
+      way.push({ x: cx + dir * r * 0.72, y: yEnd + r * 1.7 });
+      y = yEnd + gap;
+    }
+    trail = [];
+    nodeAt = [];
+    const P = (i) => way[Math.max(0, Math.min(way.length - 1, i))];
+    for (let i = 0; i < way.length - 1; i++) {
+      const p0 = P(i - 1);
+      const p1 = P(i);
+      const p2 = P(i + 1);
+      const p3 = P(i + 2);
+      for (let s = 0; s < 14; s++) {
+        const t = s / 14;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const f = (a0, a1, a2, a3) => 0.5 * (2 * a1 + (-a0 + a2) * t + (2 * a0 - 5 * a1 + 4 * a2 - a3) * t2 + (-a0 + 3 * a1 - 3 * a2 + a3) * t3);
+        if (s === 0) nodeWay.forEach((wi, id) => { if (wi === i) nodeAt[id] = trail.length; });
+        trail.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
+      }
+    }
+    trail.push(way[way.length - 1]);
+    nodeAt[last] = trail.length - 1;
+    const rowsTop = y;
+    points = nodeAt.map((i) => trail[i]);
+    const h = rowsTop + 200;
     pathEl.style.height = h + 'px';
     pipeEl.setAttribute('width', w);
     pipeEl.setAttribute('height', h);
@@ -1291,7 +1396,7 @@
         sp.src = 'img/sparkle.svg';
         sp.alt = '';
         sp.style.left = Math.random() * (w - 14) + 'px';
-        sp.style.top = points[i].y + Math.random() * step + 'px';
+        sp.style.top = points[i].y + Math.random() * 130 + 'px';
         sp.style.animationDelay = Math.random() * 2.4 + 's';
         props.push(sp);
       }
@@ -1302,7 +1407,7 @@
 
   function litLength(day) {
     if (day <= 1) return 0;
-    const p = addPipe(curve(points.slice(0, day)), 'measure');
+    const p = addPipe(trailPath(day), 'measure');
     const len = p.getTotalLength();
     p.remove();
     return len;
@@ -1310,11 +1415,11 @@
 
   function paintPath(animateFrom) {
     pipeEl.replaceChildren();
-    const full = curve(points);
+    const full = trailPath(days.length);
     ['shadow', 'glass', 'rings'].forEach((cls) => addPipe(full, cls));
     const reached = Math.min(cal.day, days.length);
     if (reached > 1) {
-      const litD = curve(points.slice(0, reached));
+      const litD = trailPath(reached);
       const glow = addPipe(litD, 'glow');
       const sparks = addPipe(litD, 'sparks');
       const len = glow.getTotalLength();

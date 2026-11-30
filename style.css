@@ -6,7 +6,18 @@
   display: none !important;
 }
 
+html.lock,
+html.lock body {
+  overflow: hidden;
+}
+
+.shop,
+.cal-scroll {
+  overscroll-behavior: contain;
+}
+
 html {
+  overflow-x: hidden;
   background: #0b1d3d;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: #c9962b #0b1d3d;
@@ -77,6 +88,7 @@ h3 {
   position: fixed;
   top: 0;
   left: 0;
+  max-width: 100%;
   pointer-events: none;
 }
 
@@ -90,6 +102,7 @@ h3 {
 
 .lights {
   position: absolute;
+  overflow: hidden;
   top: 0;
   left: 0;
   right: 0;
@@ -377,7 +390,7 @@ h3 {
 
 .stage {
   position: relative;
-  padding: 18px 10px 12px;
+  padding: 10px 10px 12px;
   border: 1px solid rgba(232, 184, 58, 0.55);
   border-radius: 28px;
   background:
@@ -437,15 +450,15 @@ h3 {
 .stage::before {
   content: "";
   position: absolute;
-  top: -16px;
-  left: -6px;
-  right: -6px;
+  top: -14px;
+  left: 6px;
+  right: 6px;
   z-index: 7;
-  height: 76px;
-  padding: 0 34px;
+  height: 40px;
+  padding: 0 40px;
   background:
-    url("img/snow_left.svg") 0 0 / 76px 76px no-repeat border-box,
-    url("img/snow_right.svg") 100% 0 / 76px 76px no-repeat border-box,
+    url("img/snow_left.svg") 0 0 / 44px 40px no-repeat border-box,
+    url("img/snow_right.svg") 100% 0 / 44px 40px no-repeat border-box,
     url("img/snow_mid.svg") 0 0 / 200px 40px repeat-x content-box;
   background-origin: border-box, border-box, content-box;
   pointer-events: none;
@@ -850,7 +863,8 @@ h3 {
 }
 
 .message {
-  min-height: 36px;
+  display: none;
+  min-height: 20px;
   margin: 6px 0 0;
   color: #dbe5f3;
   font-size: 12px;
@@ -864,7 +878,7 @@ h3 {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 8px;
-  margin-top: 0;
+  margin: 14px 0 18px 0;
   padding: 8px 14px;
   border: 1px solid #f6d77a;
   border-radius: 999px;
@@ -1289,7 +1303,41 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.chev {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: -4px 4px 0 2px;
+  border-right: 2px solid #f6d77a;
+  border-bottom: 2px solid #f6d77a;
+  transform: rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+.paytable.open .chev {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.pay-body {
+  display: none;
+  margin-top: 14px;
+}
+
+.paytable.open .pay-body {
+  display: block;
+  animation: fadeIn 0.3s ease-out;
 }
 
 .side-head p {
@@ -1300,8 +1348,10 @@ body.pay-open {
   overflow: hidden;
 }
 
-.side-head h2 {
-  font-size: 24px;
+.side-head .pay-title {
+  font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+  font-weight: 800;
+  font-size: 20px;
   color: #ffffff;
 }
 
@@ -1693,8 +1743,9 @@ dialog[open] {
 }
 
 .cal-head h2 {
-  font-size: 26px;
+  font-size: 24px;
   color: #ffffff;
+  text-transform: uppercase;
 }
 
 .cal-sub {
@@ -2623,14 +2674,15 @@ dialog[open] {
 
 .fake-link {
   color: #b9c9da;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(185, 201, 218, 0.5);
   transition: color 0.15s ease;
 }
 
 .fake-link:hover {
   color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .footer-cols ul {
@@ -2863,6 +2915,18 @@ dialog[open] {
     height: 0;
     min-height: 100%;
     overflow-y: auto;
+  }
+
+  .side-head {
+    pointer-events: none;
+  }
+
+  .chev {
+    display: none;
+  }
+
+  .pay-body {
+    display: block;
   }
 
   .paytable {

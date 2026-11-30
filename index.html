@@ -85,7 +85,7 @@
             <div class="win-banner" id="win-banner" aria-hidden="true"><span id="win-tier"></span><b id="win-amount"></b></div>
           </div>
         </div>
-        <p class="message" id="message" role="status">Spin to play. Land 6 coins to start Hold and Win.</p>
+        <p class="message" id="message" role="status"></p>
 
         <div class="dock">
           <div class="bet">
@@ -114,10 +114,12 @@
     </section>
 
     <section class="paytable" aria-labelledby="pay-title">
-      <div class="side-head">
-        <h2 id="pay-title">Winning Combos</h2>
+      <button type="button" class="side-head" id="pay-toggle" aria-expanded="false" aria-controls="pay-body">
+        <span class="pay-title" id="pay-title">Winning Combos</span>
         <p>Bet <b data-fill="bet">10</b></p>
-      </div>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="pay-body" id="pay-body">
       <div class="pay-grid" id="pay-grid"></div>
       <div class="pay-special">
         <p><img src="img/tree.png" alt="" width="40" height="40"><span><b>Wild</b> Stands in for any symbol except Bonus.</span></p>
@@ -129,6 +131,7 @@
         <summary>See all 20 paylines</summary>
         <div class="paylines" id="paylines" aria-label="The 20 paylines"></div>
       </details>
+      </div>
     </section>
   </main>
 
@@ -347,7 +350,7 @@
 
 
   <div id="messages" hidden>
-    <span data-msg="ready">Spin to play. Land 6 coins to start Hold and Win.</span>
+    <span data-msg="ready"></span>
     <span data-msg="holdTitle">Hold and Win</span>
     <span data-msg="holdSub">{n} coins locked</span>
     <span data-msg="holdStart">{n} coins locked! Every new coin resets your 3 respins.</span>
