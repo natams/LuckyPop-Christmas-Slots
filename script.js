@@ -958,20 +958,22 @@
     }
   }
 
+  function canSpin() {
+    return !busy && (mode === null || mode === 'freeze') && (state.free > 0 || state.coins >= cfg.bets[0]);
+  }
+
   async function spin() {
     if (busy || (mode !== null && mode !== 'freeze')) return;
     const isFree = state.free > 0;
     if (!isFree && state.coins < bet()) {
       const affordable = cfg.bets.filter((b) => b <= state.coins);
-      if (affordable.length) {
-        state.betIndex = cfg.bets.indexOf(affordable[affordable.length - 1]);
-        save();
-        render(false);
-        setMessage(msg('needCoins'));
-      } else {
+      if (!affordable.length) {
         openEmpty();
+        return;
       }
-      return;
+      state.betIndex = cfg.bets.indexOf(affordable[affordable.length - 1]);
+      save();
+      render(false);
     }
     mode = null;
     const stake = bet();
@@ -1081,14 +1083,14 @@
   });
 
   spinBtn.addEventListener('pointerdown', () => {
-    if (!busy && (mode === null || mode === 'freeze')) sfx('spin');
+    if (canSpin()) sfx('spin');
   });
   spinBtn.addEventListener('click', spin);
   $$('.fake-link').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !document.querySelector('dialog[open]') && e.target === document.body) {
       e.preventDefault();
-      if (!busy && (mode === null || mode === 'freeze')) sfx('spin');
+      if (canSpin()) sfx('spin');
       spin();
     }
   });

@@ -112,11 +112,21 @@ I tuned the paytable, the symbol weights, the coin values, the respin odds and t
 
 ## Try it
 
-1. Open `index.html` in a browser.
-2. Add `?day=12` (any number from 1 to 25) to the address to preview the calendar on that day.
-3. Add `?new` to the address to start again as a brand new player.
-4. Add `?hold` to the address and the next spin lands 7 coins, so you can see Hold and Win straight away.
-5. Add `?jp=mini` (or `minor`, `major`, `grand`) and every spin lands that jackpot symbol, so you can watch a bar fill and the jackpot pay out.
+Play at [natams.github.io/LuckyPop-Christmas-Slots](https://natams.github.io/LuckyPop-Christmas-Slots/), or open `index.html` in a browser. Add these test codes to the end of the address:
+
+| Test code | What it does |
+|---|---|
+| `?new` | Starts again as a brand new player. Clears coins, tools, calendar progress and jackpot dots, and shows the welcome gift. |
+| `?hold` | The next spin lands 7 coins and starts Hold and Win. Works once per page load. |
+| `?jp=mini` | Every spin lands a Mini jackpot symbol, so you can watch the dots fill and the jackpot pay out. Also works with `minor`, `major` and `grand`. |
+| `?day=12` | Previews the calendar on that day, from 1 to 25. Use `?day=25` for the big Christmas Day gift. |
+
+Codes can be combined with `&`, for example `?new&day=1`, `?jp=grand&day=25` or `?hold&jp=mini`.
+
+Tips:
+
+* Jackpot dots are saved, so `?jp=grand` takes 6 spins to fill the Grand. Use `?new` first for a clean count.
+* `?day` only previews the calendar, but a gift opened on a preview day still counts as opened.
 
 ## Next steps
 
