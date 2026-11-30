@@ -52,7 +52,7 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 
 ### Road to Christmas calendar
 
-* 25 gifts in glass capsules along a winding glass pipe, over a glow of out of focus Christmas lights.
+* 25 gifts in glass capsules along a straight glass pipe, over a glow of out of focus Christmas lights.
 * The pipe glows gold from day 1 down to today. When a new day arrives, the glow flows down the pipe to the new capsule, which pulses until it is opened. Day 25 is the biggest capsule and the biggest prize.
 * Opening a gift makes it burst out of its capsule and reveals the prize. Opened capsules show their prize, and missed ones stay grey, so there is a reason to come back every day.
 * Gifts hold coins, free spins and game tools, growing through the month, with the biggest bundle of all on Christmas Day, day 25.
@@ -65,14 +65,19 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 * Rendered, glossy symbols on deep navy reels.
 * The LuckyPop Casino logo and a red and gold Christmas Slots title in Cinzel Decorative, built into the image.
 * Gentle falling snow with gold glitter and a light string across the top.
-* The game always fits one screen, with the reels sized to the height of the window, so the reels and the spin button are visible without scrolling. On desktop Winning Combos sits beside the game; on mobile it opens from the Combos button.
+* On desktop the game always fits one screen, with the reels sized to the height of the window, and Winning Combos sits beside it at the same height. On mobile the reels use the full width and Winning Combos sits under the game.
 * Fonts from Google Fonts: Montserrat for headings and numbers, matching the LuckyPop logo, and Inter for everything else.
+
+### Sound
+
+* Sound effects made with the Web Audio API, with no audio files: a whoosh when the reels spin, a tick as each reel stops, chimes for wins that grow with the win size, a ding for each Hold and Win coin, a sparkle for jackpot symbols, a fanfare for jackpots and calendar gifts, and clicks for bets and purchases.
+* A sound button in the header turns it on or off, and the choice is saved.
 
 ### Casino frame
 
 * LuckyPop Casino logo with Login and Signup in a frosted navy header. Accounts are not connected in this build, so the forms show a message and store nothing.
 * The LuckyPop emblem is the favicon.
-* A shop with two tabs. Boosts for coins lets players spend their coin balance on Freezes, Hammers, Wands and Bombs, one at a time or in packs of 5 at a discount. Christmas bundles shows three real money style bundles as a demo: choosing one shows a message, takes no payment and adds nothing.
+* A shop with two tabs. Boosts for coins lets players spend their coin balance on Freezes, Hammers, Wands and Bombs, one at a time or in packs of 5 at a discount. Christmas bundles shows three real money style bundles as a demo: choosing one shows a message, takes no payment and adds nothing. The shop and calendar open as centred popups.
 * A casino style footer with an 18+ badge, responsible gaming links and a clear note that this is not a real casino game.
 * A welcome gift for new players of 1,000 coins, 2 Freezes, 1 Hammer, 1 Wand and 1 Bomb, and an out of coins popup that points to the calendar and the shop.
 
@@ -92,7 +97,7 @@ Every picture is a separate file in `img`, so it can be replaced with painted or
 
 ## The numbers
 
-I tuned the paytable, the symbol weights, the coin values, the respin odds and the jackpots with a simulation of 500,000 spins. The game is built around its bonuses: about half of all spins win something, line wins are kept small, Hold and Win starts about every 100 spins and a jackpot pays about every 15 spins. Spins return about 95% of what is bet: about 22% from line wins and free spins, 15% from Hold and Win, 53% from jackpots and 5% from Jackpot Spins. Tools and calendar gifts come on top of that.
+I tuned the paytable, the symbol weights, the coin values, the respin odds and the jackpots with a simulation of 300,000 spins. Because this is a play money demo, it is tuned for player satisfaction rather than for the house: spins return about 129% of what is bet, so balances grow as people play. About half of all spins win something and about 1 in 4 pays back the bet or more, Hold and Win starts about every 100 spins and a jackpot pays about every 15 spins. A real money version would bring the line wins down to bring the return under 100%.
 
 ## Files
 

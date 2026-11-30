@@ -386,6 +386,90 @@
     if (!fxFrame) fxFrame = requestAnimationFrame(stepFx);
   }
 
+  const sound = {
+    on: store.get('sound', 'on') !== 'off',
+    ctx: null,
+  };
+
+  function audio() {
+    if (!sound.on) return null;
+    if (!sound.ctx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      sound.ctx = new Ctx();
+    }
+    if (sound.ctx.state === 'suspended') sound.ctx.resume();
+    return sound.ctx;
+  }
+
+  function tone(freq, start, length, type, volume, slideTo) {
+    const ctx = audio();
+    if (!ctx) return;
+    const t = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + length);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.15, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + length + 0.05);
+  }
+
+  function bell(freq, start, volume) {
+    tone(freq, start, 0.6, 'sine', volume || 0.12);
+    tone(freq * 2.01, start, 0.35, 'sine', (volume || 0.12) * 0.35);
+    tone(freq * 3.02, start, 0.2, 'triangle', (volume || 0.12) * 0.15);
+  }
+
+  const SFX = {
+    click: () => { bell(2349, 0, 0.05); bell(3136, 0.03, 0.03); },
+    spin: () => {
+      for (let i = 0; i < 7; i++) {
+        const f = [2637, 3136, 2794, 3520, 2960, 3322, 2489][i];
+        bell(f, i * 0.045 + Math.random() * 0.015, 0.035);
+      }
+    },
+    stop: () => { tone(160, 0, 0.09, 'square', 0.05); tone(1200, 0, 0.04, 'triangle', 0.04); },
+    win: () => [784, 988, 1175].forEach((f, i) => bell(f, i * 0.08, 0.1)),
+    big: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => bell(f, i * 0.09, 0.12)),
+    mega: () => {
+      [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.1, 0.13));
+      tone(130, 0, 1.2, 'triangle', 0.08);
+    },
+    coin: () => { bell(1568, 0, 0.09); bell(2093, 0.06, 0.07); },
+    token: () => [1319, 1760, 2349, 2637].forEach((f, i) => bell(f, i * 0.06, 0.08)),
+    jackpot: () => {
+      [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.11, 0.14));
+      [1047, 1319, 1568].forEach((f) => bell(f, 1.0, 0.1));
+    },
+    gift: () => [659, 784, 988, 1319, 1568].forEach((f, i) => bell(f, i * 0.09, 0.11)),
+    buy: () => { bell(1319, 0, 0.09); bell(1760, 0.08, 0.09); },
+    lose: () => tone(300, 0, 0.18, 'triangle', 0.04, 200),
+  };
+
+  function sfx(name) {
+    try { if (sound.on && SFX[name]) SFX[name](); } catch (e) { return; }
+  }
+
+  function paintSound() {
+    const btn = $('#sound-btn');
+    btn.classList.toggle('off', !sound.on);
+    btn.setAttribute('aria-pressed', String(sound.on));
+    btn.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off');
+  }
+
+  $('#sound-btn').addEventListener('click', () => {
+    sound.on = !sound.on;
+    store.set('sound', sound.on ? 'on' : 'off');
+    paintSound();
+    sfx('click');
+  });
+  paintSound();
+
   const reelsEl = $('#reels');
   const linesEl = $('#lines');
   const reels = [];
@@ -459,6 +543,7 @@
     strip.style.transition = 'transform ' + duration + 'ms cubic-bezier(.12,.8,.3,1.03)';
     strip.style.transform = 'translateY(0px)';
     return wait(duration).then(() => {
+      sfx('stop');
       reel.classList.remove('blur');
       strip.style.transition = 'none';
       strip.style.transform = '';
@@ -665,6 +750,7 @@
 
   function celebrate(amount, stake) {
     const tier = amount >= stake * cfg.megaWin ? 'mega' : amount >= stake * cfg.bigWin ? 'big' : 'win';
+    sfx(tier);
     if (amount >= stake * 2) showBanner(tier, amount);
     burst(reelsEl, tier === 'mega' ? 200 : tier === 'big' ? 130 : 50, tier === 'win' ? 7 : 11);
     if (tier !== 'win') {
@@ -768,6 +854,7 @@
         if (Math.random() < cfg.respinChance) {
           const el = setCell(r, row, randomCoin());
           el.classList.add('locked', 'landed');
+          sfx('coin');
           burst(el, 34, 6);
           landed += 1;
         } else {
@@ -863,6 +950,7 @@
     render(false);
     holding.forEach((r) => reels[r].reel.classList.add('frozen'));
     setMessage(msg('spinning'));
+    sfx('spin');
     track('spin', { bet: stake, free: isFree, frozen: holding.length });
 
     const next = grid.map((col, r) => (holding.includes(r) ? col.map((k) => (symKey(k) === TOKEN ? randomSymbol(true) : k)) : col.map(() => randomSymbol())));
@@ -907,6 +995,7 @@
     for (const [r, row, jp] of found) {
       const cell = cellAt(r, row);
       cell.classList.add('collect');
+      sfx('token');
       burst(cell, 40, 7);
       await wait(reduceMotion ? 100 : 700);
       state.jp[jp.key] = Math.min(jp.need, state.jp[jp.key] + 1);
@@ -930,6 +1019,7 @@
     state.freeMult = Math.max(state.freeMult, jp.mult);
     save();
     flashJackpot(jp.key);
+    sfx('jackpot');
     banner(msg('jpTitle', { name: jp.name }), '+' + fmt(amount), 'mega');
     coinRain(jp.key === 'grand' ? 160 : 90);
     burst(jp.el, 120, 10);
@@ -943,15 +1033,6 @@
 
   spinBtn.addEventListener('click', spin);
   $$('.fake-link').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
-  $('#open-pay').addEventListener('click', () => {
-    $('.paytable').classList.add('open');
-    $('.paytable').scrollTop = 0;
-    document.body.classList.add('pay-open');
-  });
-  $('#close-pay').addEventListener('click', () => {
-    $('.paytable').classList.remove('open');
-    document.body.classList.remove('pay-open');
-  });
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !document.querySelector('dialog[open]') && e.target === document.body) {
       e.preventDefault();
@@ -964,6 +1045,7 @@
     const next = state.betIndex + step;
     if (step === 0 || next < 0 || next >= cfg.bets.length) return;
     state.betIndex = next;
+    sfx('click');
     save();
     render(false);
   }
@@ -1189,7 +1271,7 @@
     const step = 128;
     const top = 90;
     points = days.map((d, i) => ({
-      x: w / 2 + Math.sin(i * 0.9) * (w / 2 - 72),
+      x: w / 2,
       y: top + i * step + (d.day === cfg.eventDays ? 26 : 0),
     }));
     const h = top + (days.length - 1) * step + 260;
@@ -1265,7 +1347,6 @@
     $('#cal-opened').textContent = state.opened.length;
     $('#cal-streak').textContent = state.streak;
     $('#cal-left').textContent = Math.max(0, cfg.eventDays - cal.day);
-    $('#cal-sub').textContent = msg(cal.mode === 'season' ? 'calSeason' : 'calPersonal', { day: cal.day });
   }
 
   function calendarStatus() {
@@ -1321,6 +1402,7 @@
     const node = nodes[d.day - 1];
     node.classList.remove('today');
     node.classList.add('opening');
+    sfx('gift');
     burst(node, 90, 9);
     track('calendar_gift_open', { day: d.day, streak: state.streak });
     await wait(reduceMotion ? 50 : 850);
@@ -1411,6 +1493,7 @@
     }
     state.coins -= cost;
     state[t] += qty;
+    sfx('buy');
     save();
     render(true);
     paintShop();

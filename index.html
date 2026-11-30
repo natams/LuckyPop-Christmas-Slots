@@ -42,6 +42,7 @@
       <button type="button" class="chip" id="open-shop"><img src="img/coin_gold.png" alt="" width="22" height="22">Shop</button>
     </div>
     <div class="account">
+      <button type="button" class="sound-btn" id="sound-btn" aria-label="Sound off" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <button type="button" class="btn btn-ghost" data-account="login">Login</button>
       <button type="button" class="btn btn-red" data-account="signup">Signup</button>
     </div>
@@ -108,7 +109,6 @@
           <button type="button" class="tool" data-tool="hammer"><span class="tool-icon"><img src="img/tool_hammer.svg" alt="" width="30" height="30"></span><b>Hammer</b><i id="count-hammer">0</i></button>
           <button type="button" class="tool" data-tool="wand"><span class="tool-icon"><img src="img/tool_wand.svg" alt="" width="30" height="30"></span><b>Wand</b><i id="count-wand">0</i></button>
           <button type="button" class="tool" data-tool="bomb"><span class="tool-icon"><img src="img/tool_bomb.svg" alt="" width="30" height="30"></span><b>Bomb</b><i id="count-bomb">0</i></button>
-          <button type="button" class="tool combos-btn" id="open-pay"><span class="tool-icon"><img src="img/combos.svg" alt="" width="30" height="30"></span><b>Combos</b></button>
         </div>
       </div>
     </section>
@@ -117,7 +117,6 @@
       <div class="side-head">
         <h2 id="pay-title">Winning Combos</h2>
         <p>Bet <b data-fill="bet">10</b></p>
-        <button type="button" class="close-x pay-close" id="close-pay" aria-label="Close Winning Combos">✕</button>
       </div>
       <div class="pay-grid" id="pay-grid"></div>
       <div class="pay-special">
@@ -135,14 +134,14 @@
 
 
   <div id="symbols" hidden>
-    <span data-sym="cookie" data-img="img/gingerbread.png" data-name="Gingerbread" data-weight="9" data-pay="0.1,0.4,1.2"></span>
-    <span data-sym="cane" data-img="img/candycane.png" data-name="Candy cane" data-weight="9" data-pay="0.1,0.4,1.5"></span>
-    <span data-sym="bell" data-img="img/bell.png" data-name="Bell" data-weight="7" data-pay="0.2,0.5,2.2"></span>
-    <span data-sym="bauble" data-img="img/bauble.png" data-name="Bauble" data-weight="5" data-pay="0.2,0.7,3"></span>
-    <span data-sym="gift" data-img="img/gift.png" data-name="Present" data-weight="3" data-pay="0.1,0.4,1.5,9"></span>
-    <span data-sym="hat" data-img="img/santahat.png" data-name="Santa hat" data-weight="2" data-pay="0.1,0.7,3,23"></span>
+    <span data-sym="cookie" data-img="img/gingerbread.png" data-name="Gingerbread" data-weight="9" data-pay="0.3,0.8,2.5"></span>
+    <span data-sym="cane" data-img="img/candycane.png" data-name="Candy cane" data-weight="9" data-pay="0.3,0.8,3"></span>
+    <span data-sym="bell" data-img="img/bell.png" data-name="Bell" data-weight="7" data-pay="0.4,1.2,5"></span>
+    <span data-sym="bauble" data-img="img/bauble.png" data-name="Bauble" data-weight="5" data-pay="0.5,1.6,7"></span>
+    <span data-sym="gift" data-img="img/gift.png" data-name="Present" data-weight="3" data-pay="0.2,0.8,3.5,18"></span>
+    <span data-sym="hat" data-img="img/santahat.png" data-name="Santa hat" data-weight="2" data-pay="0.3,1.6,7,45"></span>
     <span data-sym="jp" data-img="img/coin_gold.png" data-name="Jackpot symbol" data-weight="0"></span>
-    <span data-sym="tree" data-img="img/tree.png" data-name="Wild" data-weight="1.5" data-pay="0.2,1.2,6,80" data-wild></span>
+    <span data-sym="tree" data-img="img/tree.png" data-name="Wild" data-weight="1.5" data-pay="0.5,2.5,12,150" data-wild></span>
     <span data-sym="snow" data-img="img/snowflake.png" data-name="Bonus" data-weight="1.2" data-scatter></span>
     <span data-sym="coin" data-img="img/coin_gold.png" data-name="Coin" data-weight="5.8" data-coin></span>
   </div>
@@ -200,7 +199,6 @@
         <div>
           <p class="kicker">Christmas Calendar</p>
           <h2 id="calendar-title">Road to Christmas</h2>
-          <p class="cal-sub" id="cal-sub"></p>
         </div>
         <button type="button" class="close-x close" aria-label="Close calendar">✕</button>
       </div>
