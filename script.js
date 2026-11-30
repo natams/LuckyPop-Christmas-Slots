@@ -1237,6 +1237,8 @@
 
   function openDialog(d) {
     if (d.open) return;
+    particles = [];
+    fctx.clearRect(0, 0, fx.width, fx.height);
     if (typeof d.showModal === 'function') d.showModal();
     else d.setAttribute('open', '');
     syncLock();
@@ -1508,7 +1510,6 @@
     node.classList.remove('today');
     node.classList.add('opening');
     sfx('gift');
-    burst(node, 90, 9);
     track('calendar_gift_open', { day: d.day, streak: state.streak });
     await wait(reduceMotion ? 50 : 850);
     opening = false;

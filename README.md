@@ -2,6 +2,8 @@
 
 Christmas Slots is a take home assessment project for a global casino site. LuckyPop is a fictional casino brand. The game is made with plain HTML, CSS and JavaScript, with no libraries. All coins are play money and no real payments are taken.
 
+Designed and developed by [Nathalie Amselem](https://www.nathalieamselem.com/projects.html).
+
 **Play it here:** [natams.github.io/LuckyPop-Christmas-Slots](https://natams.github.io/LuckyPop-Christmas-Slots/)
 
 ## Goals
