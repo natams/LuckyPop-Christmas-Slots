@@ -46,7 +46,7 @@ Christmas Slots is a take home assessment project for a global casino site. Luck
 Inspired by the boosters in match 3 games: when a spin is close, a tool can turn it into a win. Any extra win a tool creates is paid straight away.
 
 * **Freeze:** before a spin, tap reels to freeze them. Frozen reels keep their symbols while the others spin. Each frozen reel uses one Freeze.
-* **Hammer:** smash one symbol and a new one drops in.
+* **Respin:** pick one reel and spin it again while the other reels stay in place.
 * **Wand:** turn any symbol into a Wild.
 * **Bomb:** blast a symbol and its neighbours, and new symbols drop in.
 
@@ -56,6 +56,7 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 * The pipe glows gold from day 1 down to today. When a new day arrives, the glow flows down the pipe to the new capsule, which pulses until it is opened. Day 25 is the biggest capsule and the biggest prize.
 * Opening a gift makes it burst out of its capsule and reveals the prize. Opened capsules show their prize, and missed ones stay grey, so there is a reason to come back every day.
 * Gifts hold coins, free spins and game tools, growing through the month, with the biggest bundle of all on Christmas Day, day 25.
+* The Christmas Day gift grows with loyalty. Open 20 or more gifts before day 25 for the full gift, 10 or more for the half gift, or get a small gift otherwise. The levels are set in `#grand-tiers` in `index.html`.
 * When today's gift is waiting, a popup says so on arrival, with Open calendar and Later buttons. It shows once per day, until the gift is opened.
 * From December 1st to 25th the calendar follows the real date. The rest of the year, each player's calendar starts on the day they first play.
 
@@ -77,9 +78,9 @@ Inspired by the boosters in match 3 games: when a spin is close, a tool can turn
 
 * LuckyPop Casino logo with Login and Signup in a frosted navy header. Accounts are not connected in this build, so the forms show a message and store nothing.
 * The LuckyPop emblem is the favicon.
-* A shop with two tabs. Boosts for coins lets players spend their coin balance on Freezes, Hammers, Wands and Bombs, one at a time or in packs of 5 at a discount. Christmas bundles shows three real money style bundles as a demo: choosing one shows a message, takes no payment and adds nothing. The shop and calendar open as centred popups.
+* A shop with two tabs. Boosts for coins lets players spend their coin balance on Freezes, Respins, Wands and Bombs, one at a time or in packs of 5 at a discount. Christmas bundles shows three real money style bundles as a demo: choosing one shows a message, takes no payment and adds nothing. The shop and calendar open as centred popups.
 * A casino style footer with an 18+ badge, responsible gaming links and a clear note that this is not a real casino game.
-* A welcome gift for new players of 1,000 coins, 2 Freezes, 1 Hammer, 1 Wand and 1 Bomb, and an out of coins popup that points to the calendar and the shop.
+* A welcome gift for new players of 1,000 coins, 2 Freezes, 1 Respin, 1 Wand and 1 Bomb, and an out of coins popup that points to the calendar and the shop.
 
 ## Swapping in your own artwork
 
@@ -92,8 +93,8 @@ Every picture is a separate file in `img`, so it can be replaced with painted or
 * Backgrounds: `bg_village.jpg` behind the page (a wide landscape image works best) and `bg_calendar.jpg`, a close up of a Christmas tree with red and gold baubles and warm lights, behind the calendar (a tall image works best).
 * Calendar background: `bg_calendar.jpg`.
 * Decorations: `snow_mid.svg`, `snow_left.svg` and `snow_right.svg` along the top of the game panel and over its corners, and `garland.svg` above the reels.
-* Calendar: `capsule.svg`, plus the presents `gift_red.svg`, `gift_green.svg`, `gift_blue.svg`, `gift_purple.svg` and `gift_gold.svg`.
-* Tools: `tool_freeze.svg`, `tool_hammer.svg`, `tool_wand.svg` and `tool_bomb.svg`.
+* Calendar: `capsule.svg`, plus the presents `gift_red.svg`, `gift_green.svg`, `gift_blue.svg`, `gift_purple.svg`, `gift_pink.svg`, `gift_teal.svg` and `gift_gold.svg`.
+* Tools: `tool_freeze.svg`, `tool_respin.svg`, `tool_wand.svg` and `tool_bomb.svg`.
 
 ## The numbers
 

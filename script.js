@@ -80,9 +80,9 @@
     [2, 2, 0, 2, 2],
     [0, 2, 2, 2, 0]
   ];
-  const TOOLS = ['freeze', 'hammer', 'wand', 'bomb'];
-  const PRIZE_KEYS = ['coins', 'free', 'freeze', 'hammer', 'wand', 'bomb'];
-  const PRIZE_IMG = { coins: 'img/coin_gold.png', free: 'img/spins.svg', freeze: 'img/tool_freeze.svg', hammer: 'img/tool_hammer.svg', wand: 'img/tool_wand.svg', bomb: 'img/tool_bomb.svg' };
+  const TOOLS = ['freeze', 'respin', 'wand', 'bomb'];
+  const PRIZE_KEYS = ['coins', 'free', 'freeze', 'respin', 'wand', 'bomb'];
+  const PRIZE_IMG = { coins: 'img/coin_gold.png', free: 'img/spins.svg', freeze: 'img/tool_freeze.svg', respin: 'img/tool_respin.svg', wand: 'img/tool_wand.svg', bomb: 'img/tool_bomb.svg' };
 
   const symKey = (k) => k.split('|')[0];
   const coinOf = (k) => COIN_VALUES[Number(k.split('|')[1])] || COIN_VALUES[0];
@@ -146,7 +146,7 @@
     coins: num('coins'),
     free: num('free'),
     freeze: num('freeze'),
-    hammer: num('hammer'),
+    respin: store.get('respin', null) === null ? num('hammer') : num('respin'),
     wand: num('wand'),
     bomb: num('bomb'),
     betIndex: Math.min(num('betIndex'), cfg.bets.length - 1),
@@ -161,7 +161,7 @@
   };
 
   function save() {
-    ['coins', 'free', 'freeze', 'hammer', 'wand', 'bomb', 'betIndex', 'calMode', 'lastOpenDay', 'streak', 'marker'].forEach((k) => store.set(k, state[k]));
+    ['coins', 'free', 'freeze', 'respin', 'wand', 'bomb', 'betIndex', 'calMode', 'lastOpenDay', 'streak', 'marker'].forEach((k) => store.set(k, state[k]));
     store.set('welcomed', state.welcomed ? 'yes' : '');
     store.set('opened', state.opened.join(','));
     store.set('freeMult', state.freeMult);
@@ -743,8 +743,8 @@
     }
     spinBtn.disabled = busy || (mode !== null && mode !== 'freeze');
 
-    reelsEl.classList.toggle('pick-cell', ['hammer', 'wand', 'bomb'].includes(mode));
-    reelsEl.classList.toggle('pick-reel', mode === 'freeze');
+    reelsEl.classList.toggle('pick-cell', ['wand', 'bomb'].includes(mode));
+    reelsEl.classList.toggle('pick-reel', mode === 'freeze' || mode === 'respin');
     reels.forEach(({ reel }, r) => reel.classList.toggle('frozen', frozen.includes(r)));
 
     const ready = state.welcomed && !state.opened.includes(cal.day);
@@ -1159,8 +1159,12 @@
       return;
     }
     if (!lastBet || toolsLocked) {
-      setMessage(msg('toolNeedSpin', { tool: toolName(t) }));
-      return;
+      lastBet = bet();
+      lastMult = 1;
+      const now = evaluate(grid, lastBet);
+      paid = now.total;
+      spinsAwarded = now.spins;
+      toolsLocked = false;
     }
     mode = t;
     setMessage(msg(t + 'Pick'));
@@ -1180,8 +1184,31 @@
       render(false);
       return;
     }
+    if (mode === 'respin' && reel) {
+      useRespin(Number(reel.dataset.reel));
+      return;
+    }
     if (cell && cell.dataset.reel !== undefined) useCellTool(mode, Number(cell.dataset.reel), Number(cell.dataset.row));
   });
+
+  async function useRespin(r) {
+    mode = null;
+    state.respin -= 1;
+    save();
+    clearHighlights();
+    setBusy(true);
+    track('tool_use', { tool: 'respin', reel: r + 1 });
+    sfx('spin');
+    const col = [0, 1, 2].map(() => randomSymbol());
+    const lag = audioLag();
+    if (lag) await wait(lag);
+    await spinReel(r, col, reduceMotion ? 250 : 1500);
+    grid[r] = col;
+    setStrip(r);
+    const won = settle('respin');
+    const bonus = await holdAndWin(lastBet, won > 0);
+    await afterSettle(won + bonus > 0);
+  }
 
   async function useCellTool(t, r, row) {
     mode = null;
@@ -1292,6 +1319,16 @@
     return { day: i + 1, prize };
   });
 
+  const TIERS = $$('#grand-tiers li').map((li) => {
+    const prize = {};
+    PRIZE_KEYS.forEach((k) => { prize[k] = Number(li.dataset[k] || 0); });
+    return { need: Number(li.dataset.need), name: li.dataset.name, prize };
+  }).sort((a, b) => b.need - a.need);
+
+  const openedBefore = () => state.opened.filter((d) => d < cfg.eventDays).length;
+  const grandTier = (n) => TIERS.find((t) => n >= t.need) || TIERS[TIERS.length - 1];
+
+
   function prizeLabel(k, n) {
     if (k === 'coins') return msg('prizeCoins', { n: fmt(n) });
     if (k === 'free') return msg('prizeFree', { n });
@@ -1306,7 +1343,7 @@
   const pathEl = $('#path');
   const pipeEl = $('#pipe');
   const propsEl = $('#props');
-  const GIFTS = ['img/gift_red.svg', 'img/gift_green.svg', 'img/gift_blue.svg', 'img/gift_purple.svg'];
+  const GIFTS = ['img/gift_red.svg', 'img/gift_green.svg', 'img/gift_blue.svg', 'img/gift_purple.svg', 'img/gift_pink.svg', 'img/gift_teal.svg'];
   const NS = 'http://www.w3.org/2000/svg';
   const nodes = [];
   let points = [];
@@ -1373,7 +1410,7 @@
       const a = w * (0.27 + jit(k + 1) * 0.07);
       const b = w * (0.7 + jit(k + 7) * 0.06);
       const xs = dir > 0 ? [a, b] : [b, a];
-      const ys = [y + jit(k + 3) * 14, y + 22 + jit(k + 5) * 18];
+      const ys = [y + jit(k + 3) * 6, y + 14 + jit(k + 5) * 8];
       ids.forEach((id, n) => {
         way.push({ x: xs[n], y: ys[n] });
         nodeWay[id] = way.length - 1;
@@ -1383,9 +1420,10 @@
       const yEnd = ys[ids.length - 1];
       const apex = dir > 0 ? w - 12 - Math.abs(jit(k + 13)) * 22 : 12 + Math.abs(jit(k + 13)) * 22;
       const cx = apex - dir * r;
-      way.push({ x: cx + dir * r * 0.72, y: yEnd + r * 0.3 });
-      way.push({ x: apex, y: yEnd + r });
-      way.push({ x: cx + dir * r * 0.72, y: yEnd + r * 1.7 });
+      for (let step = 0; step <= 8; step++) {
+        const ang = -Math.PI / 2 + (step / 8) * Math.PI;
+        way.push({ x: cx + dir * Math.cos(ang) * r, y: yEnd + r + Math.sin(ang) * r });
+      }
       y = yEnd + gap;
     }
     trail = [];
@@ -1396,13 +1434,21 @@
       const p1 = P(i);
       const p2 = P(i + 1);
       const p3 = P(i + 2);
-      for (let s = 0; s < 14; s++) {
-        const t = s / 14;
-        const t2 = t * t;
-        const t3 = t2 * t;
-        const f = (a0, a1, a2, a3) => 0.5 * (2 * a1 + (-a0 + a2) * t + (2 * a0 - 5 * a1 + 4 * a2 - a3) * t2 + (-a0 + 3 * a1 - 3 * a2 + a3) * t3);
+      const knot = (a, b) => Math.max(0.01, Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)));
+      const k1 = knot(p0, p1);
+      const k2 = k1 + knot(p1, p2);
+      const k3 = k2 + knot(p2, p3);
+      const lerp = (a, b, ta, tb, t) => ({ x: (a.x * (tb - t) + b.x * (t - ta)) / (tb - ta), y: (a.y * (tb - t) + b.y * (t - ta)) / (tb - ta) });
+      const steps = Math.max(6, Math.round(Math.hypot(p2.x - p1.x, p2.y - p1.y) / 6));
+      for (let s = 0; s < steps; s++) {
+        const t = k1 + ((k2 - k1) * s) / steps;
+        const a1 = lerp(p0, p1, 0, k1, t);
+        const a2 = lerp(p1, p2, k1, k2, t);
+        const a3 = lerp(p2, p3, k2, k3, t);
+        const b1 = lerp(a1, a2, 0, k2, t);
+        const b2 = lerp(a2, a3, k1, k3, t);
         if (s === 0) nodeWay.forEach((wi, id) => { if (wi === i) nodeAt[id] = trail.length; });
-        trail.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
+        trail.push(lerp(b1, b2, k1, k2, t));
       }
     }
     trail.push(way[way.length - 1]);
@@ -1529,10 +1575,13 @@
       return;
     }
     opening = true;
+    const grand = d.day === cfg.eventDays && TIERS.length ? grandTier(openedBefore()) : null;
+    const count = openedBefore();
+    const prize = grand ? grand.prize : d.prize;
     state.streak = state.lastOpenDay === d.day - 1 ? state.streak + 1 : 1;
     state.lastOpenDay = d.day;
     state.opened.push(d.day);
-    pending = d.prize;
+    pending = prize;
     save();
     const node = nodes[d.day - 1];
     node.classList.remove('today');
@@ -1545,17 +1594,17 @@
     const scroller = $('#cal-scroll');
     scroller.scrollTo({ top: Math.max(0, points[d.day - 1].y - 170), behavior: reduceMotion ? 'auto' : 'smooth' });
     $('#reveal-day').textContent = msg('revealDay', { day: d.day });
-    const items = PRIZE_KEYS.filter((k) => d.prize[k]).map((k, i) => {
+    const items = PRIZE_KEYS.filter((k) => prize[k]).map((k, i) => {
       const sp = document.createElement('span');
       sp.style.animationDelay = i * 0.08 + 's';
       const img = document.createElement('img');
       img.src = PRIZE_IMG[k];
       img.alt = '';
-      sp.append(img, prizeLabel(k, d.prize[k]));
+      sp.append(img, prizeLabel(k, prize[k]));
       return sp;
     });
     $('#reveal-prizes').replaceChildren(...items);
-    $('#reveal-text').textContent = msg('revealText');
+    $('#reveal-text').textContent = grand ? msg('grandReveal', { n: count, tier: grand.name }) : msg('revealText');
     $('#reveal').hidden = false;
   }
 
