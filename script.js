@@ -484,6 +484,25 @@
     gift: () => [659, 784, 988, 1319, 1568].forEach((f, i) => bell(f, i * 0.09, 0.11)),
     buy: () => { bell(1319, 0, 0.09); bell(1760, 0.08, 0.09); },
     lose: () => tone(300, 0, 0.18, 'triangle', 0.04, 200),
+    holdStart: () => {
+      tone(98, 0, 0.9, 'triangle', 0.09);
+      [392, 523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.1, 0.12));
+      [784, 1047, 1319].forEach((f) => bell(f, 0.6, 0.09));
+    },
+    roll: () => {
+      let t = 0;
+      while (t < 0.6) {
+        noise(t, 0.02, 0.05, 2600, 1900, 3);
+        t += 0.05;
+      }
+    },
+    respinMiss: () => tone(240, 0, 0.16, 'triangle', 0.05, 180),
+    collect: (step) => bell(880 * Math.pow(1.06, Math.min(step, 24)), 0, 0.08),
+    holdFull: () => {
+      tone(110, 0, 1.6, 'triangle', 0.1);
+      [523, 659, 784, 1047, 1319, 1568, 2093, 2637].forEach((f, i) => bell(f, i * 0.09, 0.13));
+      [1047, 1319, 1568, 2093].forEach((f) => bell(f, 0.9, 0.1));
+    },
   };
 
   function audioLag() {
@@ -492,8 +511,8 @@
     return Math.min(250, Math.round(lag * 1000));
   }
 
-  function sfx(name) {
-    try { if (sound.on && SFX[name]) SFX[name](); } catch (e) { return; }
+  function sfx(name, arg) {
+    try { if (sound.on && SFX[name]) SFX[name](arg); } catch (e) { return; }
   }
 
   function paintSound() {
@@ -880,6 +899,7 @@
       else setCell(r, row, BLANK);
     }));
     locked.forEach(([r, row]) => burst(cellAt(r, row), 18, 5));
+    sfx('holdStart');
     banner(msg('holdTitle'), msg('holdSub', { n: locked.length }), 'hold');
     setMessage(msg('holdStart', { n: locked.length }));
     bar.hidden = false;
@@ -891,6 +911,7 @@
       const empties = [];
       grid.forEach((col, r) => col.forEach((k, row) => { if (k === BLANK) empties.push([r, row]); }));
       empties.forEach(([r, row]) => cellAt(r, row).classList.add('rolling'));
+      sfx('roll');
       await wait(reduceMotion ? 120 : 650);
       let landed = 0;
       for (const [r, row] of empties) {
@@ -906,6 +927,7 @@
         await wait(reduceMotion ? 0 : 45);
       }
       locked = coinCells();
+      if (!landed) sfx('respinMiss');
       holdLeft = landed ? cfg.respins : holdLeft - 1;
       setMessage(landed ? msg('holdNew', { n: holdLeft }) : msg('holdLeft', { n: holdLeft }));
       paintPips(holdLeft);
@@ -915,17 +937,21 @@
     }
 
     let amount = 0;
+    let step = 0;
     const order = coinCells().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [r, row] of order) {
       const el = cellAt(r, row);
       const c = coinOf(grid[r][row]);
       amount += c.value * stake;
       el.classList.add('collect');
+      sfx('collect', step);
+      step += 1;
       $('#last-win').textContent = fmt(paid + amount);
       await wait(reduceMotion ? 0 : 140);
     }
     if (order.length >= 15) {
       amount *= cfg.fullMult;
+      sfx('holdFull');
       banner(msg('holdFull'), '+' + fmt(amount), 'mega');
       coinRain(120);
       await wait(reduceMotion ? 300 : 2600);
