@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="script.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="script.js?v=5" defer></script>
 </head>
 <body>
 <div class="hero" aria-hidden="true"></div>
@@ -35,7 +35,7 @@
 <canvas id="fx" class="fx" aria-hidden="true"></canvas>
 <header class="top">
   <div class="top-inner">
-    <a class="logo" href="#"><img src="img/logo.svg" alt="LuckyPop Casino" width="301" height="70"></a>
+    <div class="brand"><a class="logo" href="#"><img src="img/logo.svg" alt="LuckyPop Casino" width="301" height="70"></a><a class="theme-switch is-xmas" href="https://natams.github.io/LuckyPop-Hanukkah-Slots/" aria-label="Switch to Miracle of Lights, the Hanukkah game" title="Switch to Miracle of Lights, the Hanukkah game"><span class="knob"></span><span class="ico tree"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L12.5 7.5 H10.5 L14 12 H2 L5.5 7.5 H3.5 Z" fill="#3fc47a"/><rect x="7" y="12" width="2" height="2.5" fill="#c08a4a"/></svg></span><span class="ico menorah"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5 V9.5 H14 V5.5 M5 5.5 V9.5 M8 3.5 V14 M11 5.5 V9.5 M5 14 H11" fill="none" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ff9f1f"><circle cx="2" cy="3.6" r="1.1"/><circle cx="5" cy="3.6" r="1.1"/><circle cx="8" cy="1.6" r="1.1"/><circle cx="11" cy="3.6" r="1.1"/><circle cx="14" cy="3.6" r="1.1"/></g></svg></span></a></div>
     <div class="bar">
       <p class="balance"><img src="img/coin_gold.png" alt="" width="30" height="30"><span><small>Balance</small><b id="coins">0</b></span></p>
       <button type="button" class="chip" id="open-calendar"><img src="img/gift.png" alt="" width="24" height="24">Calendar<span class="badge" id="door-badge" hidden>1</span></button>
@@ -447,7 +447,7 @@
         <div class="footer-cols">
           <div>
             <h4>Games</h4>
-            <ul><li><a href="#" class="fake-link">Christmas Slots</a></li><li><a href="#" class="fake-link">Jackpots</a></li><li><a href="#" class="fake-link">Christmas Calendar</a></li></ul>
+            <ul><li><a href="#" class="fake-link">Christmas Slots</a></li><li><a href="https://natams.github.io/LuckyPop-Hanukkah-Slots/" class="fake-link game-link">Miracle of Lights</a></li><li><a href="#" class="fake-link">Jackpots</a></li><li><a href="#" class="fake-link">Christmas Calendar</a></li></ul>
           </div>
           <div>
             <h4>Help</h4>

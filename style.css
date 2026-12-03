@@ -255,14 +255,97 @@ h3 {
   height: 34px;
 }
 
+@media (max-width: 389px) {
+  .logo img {
+    height: 26px;
+  }
+}
+
+.brand {
+  grid-area: logo;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.theme-switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 52px;
+  height: 26px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border: 1px solid rgba(232, 184, 58, 0.6);
+  border-radius: 999px;
+  background: rgba(5, 13, 32, 0.7);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.theme-switch .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2a4a8a 0, #14305e 70%);
+  border: 1.5px solid #e8b83a;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.28s ease;
+}
+
+.theme-switch.is-hanukkah .knob {
+  transform: translateX(26px);
+}
+
+.theme-switch.is-xmas.go .knob {
+  transform: translateX(26px);
+}
+
+.theme-switch.is-hanukkah.go .knob {
+  transform: translateX(0);
+}
+
+.theme-switch .ico {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.theme-switch.is-xmas .ico.tree,
+.theme-switch.is-hanukkah .ico.menorah {
+  opacity: 1;
+}
+
+.theme-switch .ico svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.theme-switch:hover .ico {
+  opacity: 1;
+}
+
 .account {
   grid-area: account;
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .account .btn {
-  padding: 8px 13px;
+  padding: 7px 10px;
   font-size: 12px;
 }
 
@@ -2600,8 +2683,8 @@ dialog[open] {
 .sound-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
@@ -2794,6 +2877,46 @@ dialog[open] {
 }
 
 @media (min-width: 640px) {
+  .theme-switch {
+    width: 60px;
+    height: 30px;
+    padding: 0 2px;
+  }
+
+  .theme-switch .ico {
+    width: 24px;
+    height: 24px;
+  }
+
+  .theme-switch .ico svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .theme-switch .knob {
+    width: 24px;
+    height: 24px;
+  }
+
+  .theme-switch.is-hanukkah .knob,
+  .theme-switch.is-xmas.go .knob {
+    transform: translateX(30px);
+  }
+
+  .theme-switch.is-hanukkah.go .knob {
+    transform: translateX(0);
+  }
+
+  .account .btn {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+
+  .sound-btn {
+    width: 38px;
+    height: 38px;
+  }
+
   #app {
     padding: 20px 16px 30px;
   }
@@ -3004,6 +3127,33 @@ dialog[open] {
 
   .jackpots {
     margin: 8px 0 4px;
+  }
+}
+
+@media (max-width: 359px) {
+  .account [data-account="login"] {
+    display: none;
+  }
+
+  .chip {
+    gap: 4px;
+    padding: 6px 10px 6px 6px;
+    font-size: 12px;
+  }
+
+  .chip img,
+  .balance img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .balance {
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+  }
+
+  .balance b {
+    font-size: 16px;
   }
 }
 

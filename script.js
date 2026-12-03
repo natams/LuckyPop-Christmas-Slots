@@ -1112,7 +1112,13 @@
     if (canSpin()) sfx('spin');
   });
   spinBtn.addEventListener('click', spin);
-  $$('.fake-link').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
+  $('.theme-switch').addEventListener('click', (e) => {
+    e.preventDefault();
+    const link = e.currentTarget;
+    link.classList.add('go');
+    setTimeout(() => { location.href = link.href; }, reduceMotion ? 0 : 300);
+  });
+  $$('.fake-link:not(.game-link)').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !document.querySelector('dialog[open]') && e.target === document.body) {
       e.preventDefault();
