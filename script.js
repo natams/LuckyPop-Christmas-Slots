@@ -1236,7 +1236,8 @@
     targets.forEach(([a, b]) => cellAt(a, b).classList.add('drop'));
     await wait(reduceMotion ? 50 : 450);
     const won = settle(t);
-    await afterSettle(won > 0);
+    const bonus = await holdAndWin(lastBet, won > 0);
+    await afterSettle(won + bonus > 0);
   }
 
   function paintPaytable() {
